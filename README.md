@@ -2,6 +2,8 @@
 
 A character creator for the browser. Bodies, faces, hair, skin and clothes get the usual amount of control. Feet get everything else.
 
+**[Try it in your browser](https://jb0x168.github.io/footnote/)**
+
 ## Run it
 
 ```bash

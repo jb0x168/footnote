@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>Footnote checks</title><pre id="out" style="font:13px ui-monospace,monospace;padding:20px">running</pre>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+<script type="module">
+// Checks that need no 3D view: the saved format, storage, presets and undo.
+import * as S from './src/schema.js';
+import { State } from './src/state.js';
+import { FOOT_LOOKS, footLook, randomCharacter, randomPart } from './src/presets.js';
+import * as store from './src/store.js';
+const out = [], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const check = (name, ok) => out.push([!!ok, name]);
+const keep = localStorage.getItem('footnote.draft'); localStorage.removeItem('footnote.draft');
+const base = S.newCharacter();
+check('a new character survives saving and loading', same(S.upgrade(JSON.parse(JSON.stringify(base))), base));
+let ok = true; for (let i = 0; i < 300; i++) { const c = randomCharacter(); if (!same(S.upgrade(JSON.parse(JSON.stringify(c))), c)) { ok = false; break; } }
+check('300 random characters are all valid and survive a round trip', ok);
+ok = true; for (const k in FOOT_LOOKS) { const f = footLook(k), c = S.newCharacter(); c.feet.L = f; c.feet.R = structuredClone(f); if (!same(S.upgrade(c), c)) { ok = false; out.push([false, '  look out of range: ' + k]); } }
+check('every ready-made foot is within range', ok);
+check('nothing at all becomes a default character', same(S.upgrade(null), base) && same(S.upgrade({}), base) && same(S.upgrade([]), base));
+const bad = S.newCharacter(); bad.body.age = 9; bad.body.height = 'tall'; bad.hair.color = 'javascript:1'; bad.outfit.top = 'none'; bad.feet.L.toes = 'x'; bad.feet.L.nails[0].length = 9999; bad.feet.R = null; bad.scene.light = {}; bad.extra = 1; bad.name = '';
+const fixed = S.upgrade(bad);
+check('ages below 20 are raised to 20', fixed.body.age === 20); check('text where a number belongs falls back', fixed.body.height === base.body.height);
+check('unknown colours and choices fall back', fixed.hair.color === base.hair.color && fixed.outfit.top === base.outfit.top && fixed.scene.light === 'studio');
+check('damaged toes are rebuilt and long nails are clamped', fixed.feet.L.toes.length === 5 && fixed.feet.L.nails[0].length === 16); check('a missing foot copies the other', same(fixed.feet.R, fixed.feet.L)); check('unknown keys are dropped', !('extra' in fixed));
+const st = new State(), before = JSON.stringify(st.ch);
+st.setFoot('shape', 'arch', .8); check('linked edits reach both feet', st.ch.feet.L.shape.arch === .8 && st.ch.feet.R.shape.arch === .8);
+st.link(false); st.side = 'L'; st.setFoot('shape', 'arch', -.5); check('separate edits stay on one foot', st.ch.feet.L.shape.arch === -.5 && st.ch.feet.R.shape.arch === .8);
+st.link(true); check('linking again copies the foot being edited', st.ch.feet.R.shape.arch === -.5);
+while (st.undo()); check('undo returns all the way to the start', JSON.stringify(st.ch) === before); while (st.redo()); check('redo returns to the last edit', st.ch.feet.R.shape.arch === -.5);
+st.toes = [0, 1, 2, 3, 4]; const len = st.foot.toes.map(t => t.length); st.setToes('toes', 'length', st.meanToe('toes', 'length') + .1, [-.4, .6]);
+check('moving all toes keeps their differences', st.foot.toes.every((t, i) => Math.abs(t.length - len[i] - .1) < 1e-9)); st.toes = [2]; st.setToes('nails', 'color', '#123456', []); check('a single nail can differ', st.foot.nails[2].color === '#123456' && st.foot.nails[1].color !== '#123456');
+const id = 'check-' + store.newId(); try { await store.put({ id, name: 'Check', data: st.ch, updated: 1 }); const r = await store.get(id); check('storage returns exactly what was saved', same(r.data, st.ch)); await store.remove(id); check('deleting removes it', !(await store.get(id))); } catch (e) { check('storage: ' + e.message, false); }
+clearTimeout(st.timer); if (keep) localStorage.setItem('footnote.draft', keep); else localStorage.removeItem('footnote.draft');
+const fails = out.filter(o => !o[0]).length; document.title = fails ? `${fails} failed` : 'All passed';
+document.getElementById('out').textContent = out.map(([k, n]) => (k ? 'pass  ' : 'FAIL  ') + n).join('\n') + `\n\n${out.length - fails} of ${out.length} passed`;
+</script>

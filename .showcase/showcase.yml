@@ -1,0 +1,77 @@
+# Showcase manifest. See ~/Developer/showcase/README.md for every field.
+name: Footnote
+tagline: A 3D character creator that treats feet as the main event, with 237 settings for each one.
+kind: web
+status: active
+tags: [javascript, three.js, webgl, glsl, python]
+accent: "#5fa892"
+publish: false          # true puts it on the public site
+description: |
+  Footnote is a character creator that runs in the browser. Bodies, faces, eyes, hair, skin and
+  clothes get the usual sliders. Feet get everything else: arch height, five foot types, every toe's
+  length, curl and angle, calluses by location, heel cracks, veins, tan lines, tattoos, toe rings,
+  and nails with their own length, shape, polish, chips and ridges.
+
+  Choosing Feet zooms in and takes the shoes off. Turn, pan and zoom right down to the skin's print
+  ridges, click a toe to edit it, or make the toes wiggle, spread, scrunch and wave. Grab mode lets
+  you pull them about with the pointer.
+
+  Skin is drawn with screen-space subsurface scattering, light leaking through thin parts such as
+  toes and ears, and detail computed in the shader so it stays sharp up close. Characters are saved
+  in the browser and can be exported as files and loaded again later.
+
+  ## How it started
+
+  ```
+  create an app in the style of a modern character creator. allow a normal level of customization for most attributes, but provide extremely detailed customization of the feet (think: toe length, arch height, calluses, toenail length and color, etc. really go nuts with foot customization). when feet are selected for customization make sure the view is zoomed in and allows rotation, panning, and further zooming as well as actions like spreading and/or wiggling toes. skin rendering should use subsurface scattering and other techniques for max realism. allow characters to be saved and later loaded for further customization. make it web based.
+  ```
+
+  - **Then:** built the whole thing in one go: a CC0 MakeHuman body with rebuilt feet and nails, a
+    custom skin renderer, the foot editor with toe actions, and saving, loading and export.
+slides:
+  - src: feet.png
+    caption: The foot editor, with a ready-made look applied and the view zoomed in.
+  - src: nails.png
+    caption: Editing one toe's nail up close, with chrome polish reflecting the studio lights.
+  - src: sole.png
+    caption: The underside, with calluses, creases and dry skin turned up.
+  - src: spread.png
+    caption: Both feet with toes fully spread, from the Pose tab.
+  - src: body.png
+    caption: The rest of the character gets ordinary body, face, hair and outfit controls.
+capture:
+  - name: feet
+    url: index.html
+    viewport: [1440, 900]
+    scale: 1.5
+    steps:
+      - eval: "(async()=>{const F=window.footnote,W=ms=>new Promise(r=>setTimeout(r,ms));while(document.body.classList.contains('loading'))await W(200);const{engine:E,state:S}=F,P=await import(new URL('src/presets.js',location.href)),tab=t=>[...document.querySelectorAll('.tab')].find(b=>b.textContent===t).click(),cat=i=>document.querySelectorAll('.cat')[i].click(),settle=async()=>{await W(3000);for(let i=0;i<150&&E.pipeline.still<64;i++)await W(200)};S.ch.name='Marisol';S.commit([]);S.ch.skin.melanin=.42;cat(6);S.putFoot(P.footLook('festival'));E.invalidate('all');await settle();})()"
+    wait: 300
+  - name: nails
+    url: index.html
+    viewport: [1440, 900]
+    scale: 1.5
+    steps:
+      - eval: "(async()=>{const F=window.footnote,W=ms=>new Promise(r=>setTimeout(r,ms));while(document.body.classList.contains('loading'))await W(200);const{engine:E,state:S}=F,P=await import(new URL('src/presets.js',location.href)),tab=t=>[...document.querySelectorAll('.tab')].find(b=>b.textContent===t).click(),cat=i=>document.querySelectorAll('.cat')[i].click(),settle=async()=>{await W(3000);for(let i=0;i<150&&E.pipeline.still<64;i++)await W(200)};S.ch.name='Marisol';S.commit([]);S.ch.skin.melanin=.22;cat(6);const f=P.footLook('pedicure');f.nails.forEach(n=>{n.finish='chrome';n.color='#8a93b8';n.length=2.2});S.putFoot(f);E.invalidate('all');tab('Nails');await W(1500);document.querySelectorAll('.toemap g')[1].dispatchEvent(new MouseEvent('click',{bubbles:true}));await settle();})()"
+    wait: 300
+  - name: sole
+    url: index.html
+    viewport: [1440, 900]
+    scale: 1.5
+    steps:
+      - eval: "(async()=>{const F=window.footnote,W=ms=>new Promise(r=>setTimeout(r,ms));while(document.body.classList.contains('loading'))await W(200);const{engine:E,state:S}=F,P=await import(new URL('src/presets.js',location.href)),tab=t=>[...document.querySelectorAll('.tab')].find(b=>b.textContent===t).click(),cat=i=>document.querySelectorAll('.cat')[i].click(),settle=async()=>{await W(3000);for(let i=0;i<150&&E.pipeline.still<64;i++)await W(200)};S.ch.name='Marisol';S.commit([]);S.ch.skin.melanin=.3;cat(6);const f=P.footLook('runner');Object.assign(f.skin,{callus_heel:.85,callus_ball:.8,callus_bigToe:.7,callusBuild:.7,callusTone:.6,callusRough:.7,soleLines:.8,dry:.4,cracks:.5});S.putFoot(f);E.invalidate('all');tab('Skin');E.frame('sole');await W(1200);E.view.goal.dist*=.8;await settle();})()"
+    wait: 300
+  - name: spread
+    url: index.html
+    viewport: [1440, 900]
+    scale: 1.5
+    steps:
+      - eval: "(async()=>{const F=window.footnote,W=ms=>new Promise(r=>setTimeout(r,ms));while(document.body.classList.contains('loading'))await W(200);const{engine:E,state:S}=F,P=await import(new URL('src/presets.js',location.href)),tab=t=>[...document.querySelectorAll('.tab')].find(b=>b.textContent===t).click(),cat=i=>document.querySelectorAll('.cat')[i].click(),settle=async()=>{await W(3000);for(let i=0;i<150&&E.pipeline.still<64;i++)await W(200)};S.ch.name='Marisol';S.commit([]);S.ch.skin.melanin=.8;cat(6);S.putFoot(P.footLook('beach'));E.invalidate('all');[...document.querySelectorAll('.tog')][0].click();tab('Pose');E.frame('top');S.setFoot('pose','spread',1);await settle();})()"
+    wait: 300
+  - name: body
+    url: index.html
+    viewport: [1440, 900]
+    scale: 1.5
+    steps:
+      - eval: "(async()=>{const F=window.footnote,W=ms=>new Promise(r=>setTimeout(r,ms));while(document.body.classList.contains('loading'))await W(200);const{engine:E,state:S}=F,P=await import(new URL('src/presets.js',location.href)),tab=t=>[...document.querySelectorAll('.tab')].find(b=>b.textContent===t).click(),cat=i=>document.querySelectorAll('.cat')[i].click(),settle=async()=>{await W(3000);for(let i=0;i<150&&E.pipeline.still<64;i++)await W(200)};S.ch.name='Marisol';S.commit([]);Object.assign(S.ch.body,{sex:.05,caucasian:.2,african:.6,asian:.2});S.ch.skin.melanin=.62;S.ch.hair.style='long01';S.ch.hair.color='#2a1a12';S.ch.hair.tips='#4a2f1f';S.ch.eyes.iris='#6b4423';S.ch.scene.pose='contrapposto';S.ch.outfit.topColor='#b3543f';S.ch.outfit.bottom='capri';S.ch.scene.breathe=false;E.invalidate('all');await W(1500);S.commit([]);E.poser.mix=1;E.frame();await settle();})()"
+    wait: 300
